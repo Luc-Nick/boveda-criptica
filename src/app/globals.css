@@ -1,26 +1,147 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+  --vault-bg: #040812;
+  --vault-surface: #091224;
+  --vault-surface-elevated: #0d1a31;
+  --vault-cyan: #22d3ee;
+  --vault-emerald: #34d399;
+  --vault-border: rgba(148, 163, 184, 0.2);
+  --scrollbar-track: #050a16;
+  --scrollbar-thumb: #1e3a5f;
+  accent-color: #22d3ee;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--vault-bg);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(34, 211, 238, 0.14), transparent 60%),
+    radial-gradient(ellipse 65% 45% at 85% 90%, rgba(16, 185, 129, 0.1), transparent 60%),
+    radial-gradient(circle at 15% 60%, rgba(56, 189, 248, 0.06), transparent 45%);
+  background-attachment: fixed;
+  color: #e2e8f0;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+}
+
+/* Sutil malla estelar y geometría de monolito */
+.vault-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(34, 211, 238, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(34, 211, 238, 0.04) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
+/* Paneles biselados estilo monolito No Man's Sky */
+.monolith-card {
+  position: relative;
+  background: linear-gradient(160deg, rgba(13, 25, 48, 0.92), rgba(6, 12, 26, 0.95));
+  backdrop-filter: blur(12px);
+}
+
+.monolith-available {
+  box-shadow:
+    0 0 0 1px rgba(34, 211, 238, 0.55),
+    0 0 22px rgba(34, 211, 238, 0.2),
+    inset 0 0 18px rgba(34, 211, 238, 0.08);
+}
+
+.monolith-solved {
+  box-shadow:
+    0 0 0 1px rgba(52, 211, 153, 0.55),
+    0 0 20px rgba(16, 185, 129, 0.18),
+    inset 0 0 18px rgba(16, 185, 129, 0.1);
+}
+
+.monolith-locked {
+  box-shadow:
+    0 0 0 1px rgba(100, 116, 139, 0.24),
+    inset 0 0 16px rgba(2, 6, 18, 0.7);
+}
+
+/* Native <dialog> modal scroll containment & backdrop (Modern Web Guidance) */
+dialog.vault-dialog {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  max-width: min(94vw, 31rem);
+  width: 100%;
+  max-height: 90dvh;
+  overflow: auto;
+}
+
+dialog.vault-dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog.vault-dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: radial-gradient(
+    circle at center,
+    rgba(6, 22, 42, 0.78) 0%,
+    rgba(2, 6, 16, 0.9) 100%
+  );
+  backdrop-filter: blur(8px);
+}
+
+/* Foco visible de alto contraste */
+:where(a:any-link, button, input, textarea):focus-visible {
+  outline: 2px solid #22d3ee;
+  outline-offset: 2px;
+}
+
+/* Pulso sutil para sellos disponibles */
+@keyframes portalPulse {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px rgba(34, 211, 238, 0.55),
+      0 0 18px rgba(34, 211, 238, 0.18),
+      inset 0 0 14px rgba(34, 211, 238, 0.08);
+  }
+  50% {
+    box-shadow:
+      0 0 0 1px rgba(56, 189, 248, 0.9),
+      0 0 28px rgba(34, 211, 238, 0.36),
+      inset 0 0 22px rgba(34, 211, 238, 0.14);
+  }
+}
+
+.animate-portal-pulse {
+  animation: portalPulse 3s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-portal-pulse {
+    animation: none;
+  }
+}
+
+/* Fallback de scrollbar para navegadores WebKit sin scrollbar-color */
+@supports not (scrollbar-color: auto) {
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--scrollbar-thumb);
+    border-radius: 9999px;
+  }
 }
