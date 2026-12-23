@@ -1,8 +1,8 @@
 /**
  * Seed inicial de los 9 sellos (25 Dic 2026 -> 2 Ene 2027, 00:00 hs Argentina UTC-3).
  *
- * EDITABLE: Podés modificar libremente el orden, títulos, acertijos (riddle),
- * respuestas (answer, soporta variantes separadas por "|") y pistas (hint).
+ * EDITABLE: Podés modificar libremente el orden, títulos, acertijos crípticos (riddle),
+ * respuestas (answer, soporta variantes separadas por "|") y explicaciones (explanation).
  * Después corré `npm run seed` para actualizar la base de datos.
  */
 export const INITIAL_SEALS = [
@@ -10,99 +10,96 @@ export const INITIAL_SEALS = [
     id: 1,
     date_label: "25 Dic",
     unlock_at: "2026-12-25T00:00:00-03:00",
-    gift_name: "Diamond painting",
     title: "Sello #1 · Navidad",
-    riddle:
-      "[PLACEHOLDER] Miles de destellos diminutos aguardan en silencio; uno a uno forman una imagen cuando la paciencia guía tu mano. ¿Qué joya da nombre a este primer portal?",
-    answer: "diamante|diamond painting",
-    hint: "Brilla como una piedra preciosa y se arma pieza por pieza sobre un lienzo adhesivo. (Respuesta placeholder: 'diamante')",
+    riddle: "El engaño de un turco perdido (5)",
+    answer: "TRUCO",
+    explanation:
+      "Definición directa: 'El engaño'. Anagrama: 'turco' perdido (reordenado) forma TRUCO.",
   },
   {
     id: 2,
     date_label: "26 Dic",
     unlock_at: "2026-12-26T00:00:00-03:00",
-    gift_name: "Libro de Murdoku",
-    title: "Sello #2 · Lógica Oculta",
+    title: "Sello #2 · 26 Dic",
     riddle:
-      "[PLACEHOLDER] En mi cuadrícula no solo faltan piezas: también falta descubrir quién cometió el crimen. Un cruce entre deducción detectivesca y sudoku en papel. ¿Cómo me llamo?",
-    answer: "murdoku|libro de murdoku",
-    hint: "Combina 'Murder' + 'Sudoku'. (Respuesta placeholder: 'murdoku')",
+      "El acompañante fiel se esconde en las damas con talla grande (7)",
+    answer: "MASCOTA",
+    explanation:
+      "Definición directa: 'El acompañante fiel'. Palabra oculta: escondida de corrido en daMAS COn TAlla.",
   },
   {
     id: 3,
     date_label: "27 Dic",
     unlock_at: "2026-12-27T00:00:00-03:00",
-    gift_name: "Juego de cartas",
-    title: "Sello #3 · El Azar del Portal",
+    title: "Sello #3 · 27 Dic",
     riddle:
-      "[PLACEHOLDER] Se mezclan antes de empezar, se reparten en secreto y cambian el destino de cada ronda sobre la mesa. ¿Qué mazo desbloquea este sello?",
-    answer: "cartas|juego de cartas",
-    hint: "Se barajan y se sostienen en la mano durante una partida. (Respuesta placeholder: 'cartas')",
+      "Recipiente que choca una embarcación sin fin con una muchacha (7)",
+    answer: "BOTELLA",
+    explanation:
+      "Definición directa: 'Recipiente'. Charada: una embarcación sin su letra final (BOTE → BOT) sumada a una muchacha/pronombre femenino (ELLA) forma BOTELLA.",
   },
   {
     id: 4,
     date_label: "28 Dic",
     unlock_at: "2026-12-28T00:00:00-03:00",
-    gift_name: "Bombones",
-    title: "Sello #4 · Materia Dulce",
-    riddle:
-      "[PLACEHOLDER] Pequeños cofres de cacao que se derriten al primer instante y guardan un corazón dulce. ¿Qué delicia abre esta cerradura?",
-    answer: "bombones|bombon",
-    hint: "Son de chocolate, vienen en caja y cuesta comer solo uno. (Respuesta placeholder: 'bombones')",
+    title: "Sello #4 · 28 Dic",
+    riddle: "Una cremona deshecha amasada por una pasión entre dos (7)",
+    answer: "ROMANCE",
+    explanation:
+      "Definición directa: 'una pasión entre dos'. Anagrama: las letras de 'cremona' deshecha (reordenadas) forman ROMANCE.",
   },
   {
     id: 5,
     date_label: "29 Dic",
     unlock_at: "2026-12-29T00:00:00-03:00",
-    gift_name: "Anotador de bolsillo",
-    title: "Sello #5 · Bitácora Portátil",
+    title: "Sello #5 · 29 Dic",
     riddle:
-      "[PLACEHOLDER] Cabe donde guardás tus llaves, sus hojas en blanco capturan ideas fugaces antes de que se pierdan en el espacio. ¿Qué objeto es?",
-    answer: "anotador|anotador de bolsillo|libreta",
-    hint: "Sirve para escribir notas rápidas en cualquier lugar y entra en el bolsillo. (Respuesta placeholder: 'anotador')",
+      "Vuelve escondida en una mega fiesta la princesa de la roca brillante (4)",
+    answer: "GEMA",
+    explanation:
+      "Definición directa: 'la princesa de la roca brillante'. Palabra oculta al revés: 'vuelve' indica leer de atrás para adelante las letras escondidas en unA MEGa → GEMA.",
   },
   {
     id: 6,
     date_label: "30 Dic",
     unlock_at: "2026-12-30T00:00:00-03:00",
-    gift_name: "Pines en pareja",
-    title: "Sello #6 · Vínculo Gemelo",
+    title: "Sello #6 · 30 Dic",
     riddle:
-      "[PLACEHOLDER] Somos dos insignias diminutas hechas para viajar juntas en mochilas o camperas, recordando siempre quién es la otra mitad. ¿Qué somos?",
-    answer: "pines|pines en pareja|pin",
-    hint: "Se prenden con un pequeño broche metálico en la ropa o mochila. (Respuesta placeholder: 'pines')",
+      "Para eliminar la arena, el muchacho aprovechó el ardor de un bastón (8)",
+    answer: "ANTORCHA",
+    explanation:
+      "Doble definición: \"Para eliminar la arena\" es una referencia a las antorchas en Minecraft y 'el ardor de un bastón'. Juego de palabras: la referencia al fuego/bastón encendido apunta a ANTORCHA.",
   },
   {
     id: 7,
     date_label: "31 Dic",
     unlock_at: "2026-12-31T00:00:00-03:00",
-    gift_name: "Vela aromática",
-    title: "Sello #7 · Llama de Fin de Año",
+    title: "Sello #7 · Año Nuevo",
     riddle:
-      "[PLACEHOLDER] Mi cuerpo se consume despacio mientras ilumino la noche y lleno la habitación de perfume al despedir el año. ¿Qué soy?",
-    answer: "vela|vela aromatica",
-    hint: "Necesita un fósforo o encendedor para liberar su luz y su aroma. (Respuesta placeholder: 'vela')",
+      "Tapar la verdad tras revolver el cuarto con la tapa del libro (7)",
+    answer: "OCULTAR",
+    explanation:
+      "Definición directa: 'Tapar la verdad'. Anagrama: 'el cuarto' (C-U-A-R-T-O) junto con 'la tapa' o inicial de 'libro' (L), todo revuelto, forma OCULTAR.",
   },
   {
     id: 8,
     date_label: "1 Ene",
     unlock_at: "2027-01-01T00:00:00-03:00",
-    gift_name: "Minilicores",
-    title: "Sello #8 · Elixir de Año Nuevo",
-    riddle:
-      "[PLACEHOLDER] En frascos diminutos guardo un brindis concentrado para celebrar el comienzo de un nuevo ciclo. ¿Qué nombre lleva esta poción?",
-    answer: "minilicores|licores|licor",
-    hint: "Son botellitas pequeñas de bebidas dulces o espirituosas para brindar. (Respuesta placeholder: 'minilicores')",
+    title: "Sello #8 · ¡Feliz Año Nuevo!",
+    riddle: "En el colibrí oscuro habita una familia de hojas (5)",
+    answer: "LIBRO",
+    explanation:
+      "Definición directa: 'una familia de hojas'. Palabra oculta: habita de corrido en coLIBRí Oscuro (ignorando la tilde).",
   },
   {
     id: 9,
     date_label: "2 Ene",
     unlock_at: "2027-01-02T00:00:00-03:00",
-    gift_name: "Consigna final · Bóveda Maestra",
-    title: "Sello #9 · Cumpleaños (Acertijo Maestro)",
+    title: "Sello #9 · ¡Cumpleaños!",
     riddle:
-      "[PLACEHOLDER - CONSIGNA FINAL] Tres crípticos convergen en la última cerradura del portal:\n\n1) El día en que comienza tu nueva vuelta al sol.\n2) Ocho sellos ya respondieron al llamado.\n3) Escribí la palabra clave que celebra hoy tu existencia para activar el portal definitivo.",
-    answer: "cumpleanos|feliz cumpleanos",
-    hint: "Es la celebración especial del 2 de enero que dio origen a toda esta bóveda. (Respuesta placeholder: 'cumpleanos')",
+      "En el inicio de un juicio, se arrancó la guerra con una infusión para divertirse. (7)",
+    answer: "JUGUETE",
+    explanation:
+      "Definición directa: 'para divertirse'. Charada: inicio de 'juicio' (JU) + arranque de 'guerra' (GUE) + una infusión (TE) = JUGUETE.",
   },
 ];

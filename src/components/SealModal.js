@@ -4,9 +4,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
+  BookOpen,
   CheckCircle2,
-  Gift,
-  HelpCircle,
   KeyRound,
   Loader2,
   Sparkles,
@@ -14,7 +13,7 @@ import {
 } from "lucide-react";
 import { SealGlyph } from "./SealGlyph";
 
-export function SealModal({ seal, testMode, onClose, onUnlocked }) {
+export function SealModal({ seal, testMode, allSolved, onClose, onUnlocked }) {
   const dialogRef = useRef(null);
   const inputRef = useRef(null);
   const prefersReducedMotion = useReducedMotion();
@@ -22,10 +21,8 @@ export function SealModal({ seal, testMode, onClose, onUnlocked }) {
   const titleId = useId();
   const inputId = useId();
   const errorId = useId();
-  const hintId = useId();
 
   const [answer, setAnswer] = useState("");
-  const [showHint, setShowHint] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [shakeCount, setShakeCount] = useState(0);
@@ -37,9 +34,9 @@ export function SealModal({ seal, testMode, onClose, onUnlocked }) {
 
     if (seal) {
       setAnswer("");
-      setShowHint(false);
       setErrorMessage("");
       setSubmitting(false);
+      setShakeCount(0);
 
       if (!dialog.open) {
         dialog.showModal();
@@ -141,8 +138,10 @@ export function SealModal({ seal, testMode, onClose, onUnlocked }) {
         return;
       }
 
+      // Mantenemos el modal abierto para mostrar la explicación del críptico de inmediato
+      setShakeCount(0);
+      setSubmitting(false);
       onUnlocked(data);
-      dialogRef.current?.close();
     } catch {
       setErrorMessage(
         "No se pudo conectar con la bóveda. Revisá tu conexión e intentá de nuevo."
@@ -161,16 +160,16 @@ export function SealModal({ seal, testMode, onClose, onUnlocked }) {
     >
       {seal && (
         <motion.div
-          key={`${seal.id}-${shakeCount}`}
+          key={`${seal.id}-${seal.is_solved ? "solved" : shakeCount}`}
           initial={prefersReducedMotion ? false : { opacity: 0, y: 12, scale: 0.97 }}
           animate={
             prefersReducedMotion
               ? { opacity: 1 }
-              : shakeCount > 0
+              : !seal.is_solved && shakeCount > 0
               ? { opacity: 1, y: 0, scale: 1, x: [0, -8, 8, -5, 5, 0] }
               : { opacity: 1, y: 0, scale: 1, x: 0 }
           }
-          transition={{ duration: shakeCount > 0 ? 0.36 : 0.22 }}
+          transition={{ duration: !seal.is_solved && shakeCount > 0 ? 0.36 : 0.24 }}
           className={`monolith-card relative overflow-hidden rounded-3xl border p-5 sm:p-6 ${
             seal.is_solved
               ? "border-emerald-400/50 shadow-[0_0_40px_rgba(16,185,129,0.22)]"
@@ -231,7 +230,7 @@ export function SealModal({ seal, testMode, onClose, onUnlocked }) {
             </button>
           </div>
 
-          {/* Consigna / Acertijo */}
+          {/* Consigna / Acertijo críptico */}
           <div className="mt-5 rounded-2xl border border-slate-700/60 bg-slate-950/70 p-4">
             <p className="font-mono text-[10px] tracking-[0.2em] text-cyan-300/80 uppercase">
               Transmisión del portal
@@ -242,48 +241,55 @@ export function SealModal({ seal, testMode, onClose, onUnlocked }) {
           </div>
 
           {seal.is_solved ? (
-            /* Vista de sello ya resuelto */
-            <div className="mt-5 space-y-3">
-              <div className="flex items-start gap-3 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4">
-                <CheckCircle2
-                  className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300"
-                  aria-hidden="true"
-                />
-                <div className="min-w-0">
-                  <p className="text-sm font-semibold text-emerald-200">
-                    Sello destrabado con éxito
-                  </p>
-                  {seal.solved_at_label && (
-                    <p className="mt-0.5 font-mono text-xs text-emerald-300/80">
-                      Activado el {seal.solved_at_label} hs (ARG)
-                    </p>
-                  )}
-                </div>
-              </div>
-
-              {seal.gift_name && (
-                <div className="flex items-center gap-3 rounded-2xl border border-cyan-400/30 bg-cyan-950/30 p-3.5">
-                  <Gift
-                    className="h-5 w-5 shrink-0 text-cyan-300"
+            /* Vista de sello resuelto: palabra clave + explicación del críptico */
+            <div className="mt-5 space-y-3.5">
+              <div className="flex items-start justify-between gap-3 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4">
+                <div className="flex items-start gap-3 min-w-0">
+                  <CheckCircle2
+                    className="mt-0.5 h-5 w-5 shrink-0 text-emerald-300"
                     aria-hidden="true"
                   />
-                  <div>
-                    <p className="font-mono text-[10px] tracking-widest text-cyan-300/80 uppercase">
-                      Reliquia del día
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-emerald-200">
+                      Sello destrabado con éxito
                     </p>
-                    <p className="text-sm font-medium text-white">
-                      {seal.gift_name}
-                    </p>
+                    {seal.solved_at_label && (
+                      <p className="mt-0.5 font-mono text-xs text-emerald-300/80">
+                        Activado el {seal.solved_at_label} hs (ARG)
+                      </p>
+                    )}
                   </div>
+                </div>
+
+                {seal.solved_answer && (
+                  <span className="shrink-0 rounded-lg border border-emerald-300/50 bg-emerald-950/80 px-2.5 py-1 font-mono text-xs font-bold tracking-widest text-emerald-200 uppercase">
+                    {seal.solved_answer}
+                  </span>
+                )}
+              </div>
+
+              {seal.explanation && (
+                <div className="rounded-2xl border border-cyan-400/30 bg-cyan-950/30 p-4">
+                  <div className="flex items-center gap-2 font-mono text-[10px] tracking-[0.2em] text-cyan-300 uppercase">
+                    <BookOpen className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>Cómo funciona el críptico</span>
+                  </div>
+                  <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-100">
+                    {seal.explanation}
+                  </p>
                 </div>
               )}
 
               <button
                 type="button"
                 onClick={() => dialogRef.current?.close()}
-                className="w-full min-h-[46px] rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-2.5 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-500/25"
+                className={`w-full min-h-[46px] rounded-xl px-4 py-2.5 text-sm font-semibold transition ${
+                  allSolved
+                    ? "bg-gradient-to-r from-cyan-400 to-emerald-400 font-bold tracking-wide text-slate-950 uppercase shadow-[0_0_24px_rgba(52,211,153,0.35)] hover:brightness-110"
+                    : "border border-emerald-400/40 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/25"
+                }`}
               >
-                Volver al panel
+                {allSolved ? "Ver la Bóveda Final" : "Volver al panel"}
               </button>
             </div>
           ) : (
@@ -355,33 +361,22 @@ export function SealModal({ seal, testMode, onClose, onUnlocked }) {
                 )}
               </button>
 
-              {/* Sistema de pista de respaldo */}
-              <div className="border-t border-slate-800/80 pt-3">
-                <button
-                  type="button"
-                  onClick={() => setShowHint((prev) => !prev)}
-                  aria-expanded={showHint}
-                  aria-controls={hintId}
-                  className="inline-flex min-h-[40px] items-center gap-2 rounded-lg px-2 py-1.5 text-xs font-medium text-cyan-300/90 transition hover:bg-cyan-400/10 hover:text-cyan-200 sm:text-sm"
-                >
-                  <HelpCircle className="h-4 w-4" aria-hidden="true" />
-                  <span>
-                    {showHint ? "Ocultar pista" : "¿Necesitás una pista?"}
-                  </span>
-                </button>
-
-                {showHint && (
-                  <div
-                    id={hintId}
-                    className="mt-2 rounded-xl border border-amber-400/35 bg-amber-950/25 p-3.5 text-xs leading-relaxed text-amber-100 sm:text-sm"
-                  >
-                    <div className="mb-1 flex items-center gap-1.5 font-mono text-[10px] tracking-widest text-amber-300 uppercase">
-                      <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Pista de respaldo</span>
-                    </div>
-                    <p className="whitespace-pre-line">{seal.hint}</p>
-                  </div>
-                )}
+              {/* Pista mística general del portal */}
+              <div className="border-t border-slate-800/80 pt-3.5">
+                <div className="flex items-start gap-2.5 rounded-xl border border-cyan-400/20 bg-slate-950/55 px-3.5 py-2.5 text-xs leading-relaxed text-slate-300">
+                  <Sparkles
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0 text-cyan-300/80"
+                    aria-hidden="true"
+                  />
+                  <p>
+                    <span className="font-mono text-[10px] tracking-widest text-cyan-300/90 uppercase">
+                      Susurro del portal:{" "}
+                    </span>
+                    <span className="italic text-slate-200">
+                      Las llaves se parecen al objeto que acompaña este día.
+                    </span>
+                  </p>
+                </div>
               </div>
             </form>
           )}

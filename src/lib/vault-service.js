@@ -10,10 +10,9 @@ import {
 
 /**
  * Serializa un sello para el frontend aplicando las reglas de seguridad:
- * - NUNCA devuelve `answer`.
- * - Para sellos futuros (`locked`), oculta `riddle`, `hint` y `gift_name`.
- * - Para sellos disponibles sin resolver (`available`), oculta `gift_name`.
- * - Para sellos resueltos (`solved`), expone también `gift_name` y fecha de apertura.
+ * - Para sellos futuros (`locked`), oculta `riddle`, `explanation` y `solved_answer`.
+ * - Para sellos disponibles sin resolver (`available`), oculta `explanation` y `solved_answer`.
+ * - Para sellos resueltos (`solved`), expone también `explanation`, `solved_answer` y fecha de apertura.
  */
 export function serializeSealForClient(seal, { serverNowMs, testMode }) {
   const unlockTimestampMs = getUnlockTimestampMs(seal.unlock_at);
@@ -27,6 +26,13 @@ export function serializeSealForClient(seal, { serverNowMs, testMode }) {
   }
 
   const canViewChallenge = status === "available" || status === "solved";
+  const solvedAnswer =
+    status === "solved"
+      ? String(seal.answer || "")
+          .split("|")[0]
+          .trim()
+          .toUpperCase() || null
+      : null;
 
   return {
     id: seal.id,
@@ -41,8 +47,8 @@ export function serializeSealForClient(seal, { serverNowMs, testMode }) {
       ? formatArgentinaDateTime(seal.solved_at)
       : null,
     riddle: canViewChallenge ? seal.riddle : null,
-    hint: canViewChallenge ? seal.hint : null,
-    gift_name: status === "solved" ? seal.gift_name : null,
+    solved_answer: solvedAnswer,
+    explanation: status === "solved" ? seal.explanation : null,
   };
 }
 

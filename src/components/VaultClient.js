@@ -34,6 +34,7 @@ export function VaultClient({ initialData, initialError, initialTestQuery }) {
 
   const vaultSectionRef = useRef(null);
   const refreshingRef = useRef(false);
+  const pendingVaultScrollRef = useRef(false);
 
   const testQueryActive = initialTestQuery === "1" || initialTestQuery === "true";
 
@@ -100,12 +101,7 @@ export function VaultClient({ initialData, initialError, initialTestQuery }) {
       setStatusNotice(
         "¡Los 9 sellos han sido abiertos! La bóveda final reveló su combinación."
       );
-      requestAnimationFrame(() => {
-        vaultSectionRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      });
+      pendingVaultScrollRef.current = true;
     } else {
       setStatusNotice(
         `¡Sello #${updatedPayload.unlockedSealId} destrabado! Progreso guardado: ${updatedPayload.solvedCount} / ${updatedPayload.totalCount}.`
@@ -376,7 +372,19 @@ export function VaultClient({ initialData, initialError, initialTestQuery }) {
       <SealModal
         seal={selectedSeal}
         testMode={Boolean(data?.testMode)}
-        onClose={() => setSelectedSealId(null)}
+        allSolved={allSolved}
+        onClose={() => {
+          setSelectedSealId(null);
+          if (pendingVaultScrollRef.current) {
+            pendingVaultScrollRef.current = false;
+            requestAnimationFrame(() => {
+              vaultSectionRef.current?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+              });
+            });
+          }
+        }}
         onUnlocked={handleUnlocked}
       />
     </div>

@@ -11,11 +11,10 @@ CREATE TABLE IF NOT EXISTS `seals` (
   `id` TINYINT UNSIGNED NOT NULL PRIMARY KEY,
   `date_label` VARCHAR(20) NOT NULL,
   `unlock_at` VARCHAR(35) NOT NULL COMMENT 'ISO 8601 con offset estricto -03:00 (Argentina)',
-  `gift_name` VARCHAR(120) NOT NULL COMMENT 'Referencia interna del regalo (oculta hasta resolver)',
   `title` VARCHAR(150) NOT NULL,
   `riddle` TEXT NOT NULL,
   `answer` VARCHAR(255) NOT NULL COMMENT 'Respuesta normalizada (acepta alternativas separadas por |)',
-  `hint` TEXT NOT NULL,
+  `explanation` TEXT NOT NULL COMMENT 'Desglose del acertijo críptico (oculta hasta resolver)',
   `is_solved` TINYINT(1) NOT NULL DEFAULT 0,
   `solved_at` DATETIME NULL DEFAULT NULL,
   `updated_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP

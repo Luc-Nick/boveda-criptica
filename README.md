@@ -26,7 +26,7 @@ Aplicación web interactiva tipo calendario de adviento / cumpleaños (del **25 
 │   │   ├── PortalEmblem.js              # Anillo energético de 9 nodos estilo portal NMS
 │   │   ├── SealCard.js                  # Celda de la grilla 3x3 (Bloqueado / Disponible / Resuelto)
 │   │   ├── SealGlyph.js                 # 9 glifos geométricos SVG únicos
-│   │   ├── SealModal.js                 # Modal nativo <dialog> con pista de respaldo
+│   │   ├── SealModal.js                 # Modal nativo <dialog> con pista general y explicación post-resolución
 │   │   └── FinalVaultPanel.js           # Revelación final: combinación de 3 dígitos + mensaje
 │   └── lib/
 │       ├── db.js                        # Capa de acceso a MySQL (y opción SQLite)
@@ -66,11 +66,11 @@ Aplicación web interactiva tipo calendario de adviento / cumpleaños (del **25 
 
 ---
 
-## 2. Cómo editar los acertijos, respuestas y pistas definitivas
+## 2. Cómo editar los acertijos crípticos, respuestas y explicaciones
 
 Tenés dos caminos igual de simples:
-- **Opción A (recomendada, versionable):** editá el array `INITIAL_SEALS` en `src/lib/seals-data.js` y corré `npm run seed`. Esto actualiza textos, respuestas y pistas sin borrar el progreso (`is_solved`).
-  - *Tip:* podés aceptar respuestas alternativas separándolas con `|`, por ejemplo: `"diamante|diamond painting"`.
+- **Opción A (recomendada, versionable):** editá el array `INITIAL_SEALS` en `src/lib/seals-data.js` y corré `npm run seed`. Esto actualiza textos, respuestas y explicaciones sin borrar el progreso (`is_solved`).
+  - *Tip:* podés aceptar respuestas alternativas separándolas con `|`, por ejemplo: `"truco|el truco"`.
 - **Opción B (visual):** abrí **phpMyAdmin** en XAMPP (`http://localhost/phpmyadmin`), entrá a `boveda_criptica` → tabla `seals` y editá las filas directamente.
 
 ---

@@ -40,11 +40,10 @@ async function getSqliteDb() {
         id INTEGER PRIMARY KEY,
         date_label TEXT NOT NULL,
         unlock_at TEXT NOT NULL,
-        gift_name TEXT NOT NULL,
         title TEXT NOT NULL,
         riddle TEXT NOT NULL,
         answer TEXT NOT NULL,
-        hint TEXT NOT NULL,
+        explanation TEXT NOT NULL,
         is_solved INTEGER NOT NULL DEFAULT 0,
         solved_at TEXT NULL DEFAULT NULL
       );
@@ -53,22 +52,21 @@ async function getSqliteDb() {
     const countRow = db.prepare("SELECT COUNT(*) as total FROM seals").get();
     if (!countRow || Number(countRow.total) === 0) {
       const insertStmt = db.prepare(`
-        INSERT INTO seals (id, date_label, unlock_at, gift_name, title, riddle, answer, hint, is_solved, solved_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, NULL)
+        INSERT INTO seals (id, date_label, unlock_at, title, riddle, answer, explanation, is_solved, solved_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, 0, NULL)
       `);
       for (const s of INITIAL_SEALS) {
         insertStmt.run(
           s.id,
           s.date_label,
           s.unlock_at,
-          s.gift_name,
           s.title,
           s.riddle,
           s.answer
             .split("|")
             .map((a) => normalizeAnswer(a))
             .join("|"),
-          s.hint
+          s.explanation
         );
       }
     }
@@ -94,11 +92,10 @@ function mapSealRow(row) {
     id: Number(row.id),
     date_label: String(row.date_label),
     unlock_at: String(row.unlock_at),
-    gift_name: String(row.gift_name),
     title: String(row.title),
     riddle: String(row.riddle),
     answer: String(row.answer),
-    hint: String(row.hint),
+    explanation: String(row.explanation ?? ""),
     is_solved: Boolean(Number(row.is_solved)),
     solved_at: solvedAtIso,
   };

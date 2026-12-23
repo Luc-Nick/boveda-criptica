@@ -46,16 +46,35 @@ async function seedMysql() {
         id TINYINT UNSIGNED NOT NULL PRIMARY KEY,
         date_label VARCHAR(20) NOT NULL,
         unlock_at VARCHAR(35) NOT NULL,
-        gift_name VARCHAR(120) NOT NULL,
         title VARCHAR(150) NOT NULL,
         riddle TEXT NOT NULL,
         answer VARCHAR(255) NOT NULL,
-        hint TEXT NOT NULL,
+        explanation TEXT NOT NULL,
         is_solved TINYINT(1) NOT NULL DEFAULT 0,
         solved_at DATETIME NULL DEFAULT NULL,
         updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
     `);
+
+    const [columns] = await connection.query("SHOW COLUMNS FROM seals");
+    const columnNames = new Set(columns.map((col) => col.Field));
+
+    let addedNullableExplanation = false;
+    if (!columnNames.has("explanation")) {
+      await connection.query(
+        "ALTER TABLE seals ADD COLUMN explanation TEXT NULL AFTER answer"
+      );
+      addedNullableExplanation = true;
+      console.log("[seed:mysql] Migración: columna 'explanation' agregada.");
+    }
+    if (columnNames.has("gift_name")) {
+      await connection.query("ALTER TABLE seals DROP COLUMN gift_name");
+      console.log("[seed:mysql] Migración: columna 'gift_name' eliminada.");
+    }
+    if (columnNames.has("hint")) {
+      await connection.query("ALTER TABLE seals DROP COLUMN hint");
+      console.log("[seed:mysql] Migración: columna 'hint' eliminada.");
+    }
 
     for (const seal of INITIAL_SEALS) {
       const normalizedAnswer = prepareNormalizedAnswer(seal.answer);
@@ -65,28 +84,32 @@ async function seedMysql() {
 
       await connection.query(
         `
-        INSERT INTO seals (id, date_label, unlock_at, gift_name, title, riddle, answer, hint, is_solved, solved_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, NULL)
+        INSERT INTO seals (id, date_label, unlock_at, title, riddle, answer, explanation, is_solved, solved_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, 0, NULL)
         ON DUPLICATE KEY UPDATE
           date_label = VALUES(date_label),
           unlock_at = VALUES(unlock_at),
-          gift_name = VALUES(gift_name),
           title = VALUES(title),
           riddle = VALUES(riddle),
           answer = VALUES(answer),
-          hint = VALUES(hint)
+          explanation = VALUES(explanation)
           ${resetClause}
         `,
         [
           seal.id,
           seal.date_label,
           seal.unlock_at,
-          seal.gift_name,
           seal.title,
           seal.riddle,
           normalizedAnswer,
-          seal.hint,
+          seal.explanation,
         ]
+      );
+    }
+
+    if (addedNullableExplanation) {
+      await connection.query(
+        "ALTER TABLE seals MODIFY COLUMN explanation TEXT NOT NULL"
       );
     }
 
@@ -109,49 +132,72 @@ async function seedSqlite() {
   console.log(`[seed:sqlite] Inicializando SQLite en ${dbPath}...`);
   const db = new DatabaseSync(dbPath);
 
-  db.exec(`
+  const createTableSql = `
     CREATE TABLE IF NOT EXISTS seals (
       id INTEGER PRIMARY KEY,
       date_label TEXT NOT NULL,
       unlock_at TEXT NOT NULL,
-      gift_name TEXT NOT NULL,
       title TEXT NOT NULL,
       riddle TEXT NOT NULL,
       answer TEXT NOT NULL,
-      hint TEXT NOT NULL,
+      explanation TEXT NOT NULL,
       is_solved INTEGER NOT NULL DEFAULT 0,
       solved_at TEXT NULL DEFAULT NULL
     );
-  `);
+  `;
+
+  db.exec(createTableSql);
+
+  const existingCols = new Set(
+    db.prepare("PRAGMA table_info(seals)").all().map((c) => c.name)
+  );
+  let migratedProgress = new Map();
+
+  if (
+    !existingCols.has("explanation") ||
+    existingCols.has("gift_name") ||
+    existingCols.has("hint")
+  ) {
+    if (!shouldResetProgress) {
+      const prevRows = db
+        .prepare("SELECT id, is_solved, solved_at FROM seals")
+        .all();
+      migratedProgress = new Map(prevRows.map((r) => [Number(r.id), r]));
+    }
+    db.exec("DROP TABLE seals");
+    db.exec(createTableSql);
+    console.log("[seed:sqlite] Migración: tabla 'seals' actualizada al esquema con 'explanation'.");
+  }
 
   const resetClause = shouldResetProgress
     ? ", is_solved = 0, solved_at = NULL"
     : "";
 
   const stmt = db.prepare(`
-    INSERT INTO seals (id, date_label, unlock_at, gift_name, title, riddle, answer, hint, is_solved, solved_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, NULL)
+    INSERT INTO seals (id, date_label, unlock_at, title, riddle, answer, explanation, is_solved, solved_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(id) DO UPDATE SET
       date_label = excluded.date_label,
       unlock_at = excluded.unlock_at,
-      gift_name = excluded.gift_name,
       title = excluded.title,
       riddle = excluded.riddle,
       answer = excluded.answer,
-      hint = excluded.hint
+      explanation = excluded.explanation
       ${resetClause}
   `);
 
   for (const seal of INITIAL_SEALS) {
+    const prev = migratedProgress.get(seal.id);
     stmt.run(
       seal.id,
       seal.date_label,
       seal.unlock_at,
-      seal.gift_name,
       seal.title,
       seal.riddle,
       prepareNormalizedAnswer(seal.answer),
-      seal.hint
+      seal.explanation,
+      prev ? Number(prev.is_solved) : 0,
+      prev ? prev.solved_at : null
     );
   }
 
